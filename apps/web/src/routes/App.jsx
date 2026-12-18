@@ -18,9 +18,10 @@ import QRScanner from '../components/QRScanner.jsx';
 
 const API = '/api/v1';
 
-async function api(path, { method = 'GET', body, csrfToken } = {}) {
+async function api(path, { method = 'GET', body, csrfToken, signal } = {}) {
   const response = await fetch(`${API}${path}`, {
     method,
+    signal,
     credentials: 'include',
     headers: {
       ...(body ? { 'Content-Type': 'application/json' } : {}),
@@ -58,7 +59,7 @@ function Field({ label, name, value, onChange, required = false, maxLength }) {
   );
 }
 
-function Login({ onLogin }) {
+function Login({ onLogin, retrySession }) {
   const invitationCode = new URLSearchParams(window.location.hash.slice(1)).get('invite') ?? '';
   const [mode, setMode] = useState(invitationCode ? 'register' : 'login');
   const [joinInvite, setJoinInvite] = useState(Boolean(invitationCode));
@@ -286,6 +287,14 @@ function Login({ onLogin }) {
                 onChange={(event) => setForm({ ...form, password: event.target.value })}
               />
             </label>
+          )}
+          {retrySession && !message && (
+            <p role="status">
+              Could not check your existing session.{' '}
+              <button type="button" className="button secondary compact" onClick={retrySession}>
+                Retry
+              </button>
+            </p>
           )}
           {message && (
             <p className="form-message" role={messageCode ? 'alert' : 'status'}>
@@ -1129,9 +1138,11 @@ export default function App() {
   const isPaymentReceipt = window.location.pathname === '/payment-receipt';
   const authQuery = useQuery({
     queryKey: ['auth'],
-    queryFn: async () => {
+    queryFn: async ({ signal }) => {
       try {
-        return await api('/auth/me');
+        return await api('/auth/me', {
+          signal: AbortSignal.any([signal, AbortSignal.timeout(45000)]),
+        });
       } catch (error) {
         if (error.status === 401) return null;
         throw error;
@@ -1140,7 +1151,11 @@ export default function App() {
     retry: false,
     enabled: !isPasswordReset && !isEmailVerification && !isPaymentReceipt,
   });
-  const login = (session) => queryClient.setQueryData(['auth'], session);
+  const login = async (session) => {
+    // A delayed session check must never overwrite a successful sign-in.
+    await queryClient.cancelQueries({ queryKey: ['auth'], exact: true });
+    queryClient.setQueryData(['auth'], session);
+  };
   const logout = async () => {
     try {
       await api('/auth/logout', { method: 'POST', csrfToken: authQuery.data?.csrfToken });
@@ -1153,24 +1168,13 @@ export default function App() {
   if (isPasswordReset) return <PasswordResetPage />;
   if (isEmailVerification) return <EmailVerificationPage onVerified={login} />;
   if (isPaymentReceipt) return <PaymentReceiptPage />;
-  if (authQuery.isPending)
+  if (!authQuery.data?.user)
     return (
-      <main className="loading-screen">
-        <span className="spinner" />
-        Loading SocietyOS…
-      </main>
+      <Login
+        onLogin={login}
+        retrySession={authQuery.isError ? () => authQuery.refetch() : undefined}
+      />
     );
-  if (authQuery.isError)
-    return (
-      <main className="loading-screen error-state">
-        <h1>Service temporarily unavailable</h1>
-        <p>{authQuery.error.message}</p>
-        <button className="button secondary" onClick={() => authQuery.refetch()}>
-          Try again
-        </button>
-      </main>
-    );
-  if (!authQuery.data) return <Login onLogin={login} />;
   return (
     <Workspace user={authQuery.data.user} csrfToken={authQuery.data.csrfToken} onLogout={logout} />
   );
