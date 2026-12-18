@@ -207,6 +207,11 @@ function Login({ onLogin, retrySession }) {
                       ? 'Use the invitation code shared by your society administrator.'
                       : 'Your account will be the first administrator for your society.'}
           </p>
+          {mode === 'login' && (
+            <a className="button secondary full" href="/demo.html">
+              Explore demo · No sign-in needed →
+            </a>
+          )}
           {mode === 'register' && joinInvite && (
             <>
               <Field

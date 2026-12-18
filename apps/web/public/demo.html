@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SocietyOS | Interactive demo</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f4f6f3;color:#183a32;font:16px 'Segoe UI',Arial,sans-serif}header,section,.row,nav,.item{display:flex;align-items:center;justify-content:space-between;gap:14px}
+header{background:#143d32;color:white;padding:20px max(5%,(100% - 1120px)/2)}
+header b{font-size:22px;letter-spacing:-1px}header i{display:inline-grid;place-items:center;background:#dcf5bd;color:#164635;border-radius:10px;width:37px;height:37px;margin-right:10px;font-style:normal}
+main{width:min(90%,1120px);margin:36px auto}a{color:white;text-decoration:none;font-weight:600}
+section{background:#e4efdc;border-radius:12px;padding:12px 20px;font-size:14px}
+button{cursor:pointer;font:600 14px inherit;font-family:inherit;font-weight:600;border:1px solid #d6e2da;background:white;border-radius:9px;padding:11px 16px;color:#215440}
+button:hover{border-color:#226549;background:#e5f1e9}button:focus-visible,a:focus-visible{outline:3px solid #df9635}
+h1{font-size:clamp(32px,4vw,46px);letter-spacing:-.055em;margin:5px 0 22px}
+small{display:block;font-size:13px;color:#556f65;margin:5px 0}
+.eyebrow{font:700 12px monospace;letter-spacing:.13em;text-transform:uppercase;margin-top:32px}
+nav{align-items:stretch}nav button,article{border:1px solid #dde5df;background:white;padding:22px;border-radius:16px;text-align:left}
+nav button{flex:1;font-size:15px}nav strong{display:block;font-size:32px;letter-spacing:-.05em;margin-top:14px}
+nav button[aria-pressed=true],.act{background:#205d49;color:white;border-color:#205d49}
+.act:hover{background:#124131}
+article{margin-top:22px;padding:24px 30px}h2{margin:0;font-size:23px;letter-spacing:-.04em}
+#hint{margin:6px 0 22px;color:#50695d;font-size:15px}
+.item{border-top:1px solid #e5ebe6;padding:17px 0}.item>div:first-child{flex:1}
+.status{background:#fff1d9;color:#89541c;border-radius:20px;padding:6px 12px;font-size:13px;font-weight:600}
+.done{color:#1b6647;background:#dff3e6}
+#notice{font-weight:600;margin:14px 0 0;color:#23634f}
+@media(max-width:760px){nav{display:grid;grid-template-columns:1fr 1fr;gap:10px}nav button{padding:15px;font-size:14px}nav strong{font-size:25px;margin-top:5px}article{padding:18px}.item{flex-wrap:wrap}.item>div:first-child{flex-basis:100%}button{padding:9px 12px}main{margin:18px auto}section{padding:12px}header b{font-size:19px}header a{font-size:14px}}
+</style></head>
+<body><header><b><i>S</i>SocietyOS</b><a href="/">Sign in ↗</a></header>
+<main>
+<section><div><b>Interactive demo · Sample data</b><br>Changes stay in this tab and clear on refresh.</div><button id="reset">Reset demo</button></section>
+<div class="eyebrow">Society administrator</div><h1>Greenview Heights</h1>
+<nav aria-label="Dashboard sections"></nav>
+<article><h2></h2><p id="hint"></p><div id="list"></div><div role="status" id="notice"></div></article>
+</main>
+<script>
+const groups=[
+['Visitors','Visitor check-in','Approve a visitor at the gate, then mark their departure.',['Waiting','Inside','Checked out'],['Check in','Check out'],[['Courier delivery','A-204 · Main gate'],['Plumber','B-101 · Service gate'],['Guest','C-302 · Main gate',1]]],
+['Maintenance','Maintenance payments','Record a sample payment to update the outstanding balance. No money changes hands.',['Due','Paid'],['Mark paid'],[['A-204','₹2,400 · Monthly maintenance'],['B-101','₹2,400 · Monthly maintenance'],['C-302','₹2,400 · Monthly maintenance',1]]],
+['Complaints','Resident complaints','Move a request from the queue to maintenance, then mark it resolved.',['Open','In progress','Resolved'],['Assign team','Resolve'],[['Leaking tap','Block B · Garden'],['Lift light flickering','Block A · Lift 2',1],['Loose railing','Block C · Terrace',2]]],
+['Facilities','Facility bookings','Confirm a reservation or cancel a confirmed slot.',['Requested','Confirmed','Cancelled'],['Confirm','Cancel booking'],[['Clubhouse','Saturday · 4–6 pm · A-204'],['Badminton court','Sunday · 8–9 am · B-101'],['Community hall','Sunday · 6–8 pm · C-302',1]]]
+];
+const q=s=>document.querySelector(s);
+let active=0,state;
+function reset(){state=groups.map(g=>g[5].map(r=>r[2]||0));active=0;draw()}
+function draw(note=''){
+q('nav').replaceChildren();
+groups.forEach(([label],i)=>{
+ const count=state[i].filter(n=>i===2?n<2:n===0).length;
+ const button=document.createElement('button');
+ button.innerHTML=label+'<strong>'+[count+' waiting','₹'+(count*2400).toLocaleString('en-IN')+' due',count+' active',count+' pending'][i]+'</strong>';
+ button.setAttribute('aria-pressed',i===active);
+ button.onclick=()=>{active=i;draw();q('nav').children[i].focus({preventScroll:true})};q('nav').append(button)
+});
+const [,title,hint,labels,actions,rows]=groups[active];
+q('h2').textContent=title;q('#hint').textContent=hint;q('#notice').textContent=note;
+q('#list').replaceChildren();
+rows.forEach(([name,detail],i)=>{
+ const n=state[active][i],row=document.createElement('div');row.className='item';
+ row.innerHTML='<div><b>'+name+'</b><small>'+detail+'</small></div><span class="status '+(n?'done':'')+'">'+labels[n]+'</span>';
+ if(actions[n]){
+ const btn=document.createElement('button');btn.className='act';btn.textContent=actions[n];btn.setAttribute('aria-label',actions[n]+' · '+name);
+ btn.onclick=()=>{state[active][i]++;draw(name+' · '+labels[n+1]);(q('#list').children[i].querySelector('button')||q('nav').children[active]).focus({preventScroll:true})};row.append(btn)}
+ q('#list').append(row)
+})
+}
+q('#reset').onclick=reset;reset();
+</script></body></html>
