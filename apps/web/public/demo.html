@@ -24,12 +24,24 @@ article{margin-top:22px;padding:24px 30px}h2{margin:0;font-size:23px;letter-spac
 .done{color:#1b6647;background:#dff3e6}
 #notice{font-weight:600;margin:14px 0 0;color:#23634f}
 @media(max-width:760px){nav{display:grid;grid-template-columns:1fr 1fr;gap:10px}nav button{padding:15px;font-size:14px}nav strong{font-size:25px;margin-top:5px}article{padding:18px}.item{flex-wrap:wrap}.item>div:first-child{flex-basis:100%}button{padding:9px 12px}main{margin:18px auto}section{padding:12px}header b{font-size:19px}header a{font-size:14px}}
-</style></head>
+.mast,.roles{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.mast{margin:26px 0;flex-wrap:wrap}
+.mast h1,.mast .eyebrow{margin:4px 0}
+.roles{background:#e3eae5;padding:5px;border-radius:13px;gap:2px}
+.roles button{background:transparent;border:none;white-space:nowrap;font-size:14px}
+.roles button[aria-pressed=true]{background:white;color:#164535;box-shadow:0 2px 7px #142a2020}
+.roles button:hover{background:#ffffff90}
+#notice:not(:empty){margin:12px 0;padding:12px;background:#e9f7ef;border-radius:8px}
+#hint{line-height:1.45;margin-bottom:15px}
+.item b{overflow-wrap:anywhere}
+.item>div{min-width:0}
+#reset{white-space:nowrap}
+@media(max-width:760px){.mast{margin:16px 0}.mast>div:last-child{width:100%}.roles button{flex:auto;padding:11px 4px;font-size:clamp(12px,3.4vw,14px)}nav strong{font-size:21px}nav button{padding:12px}section{font-size:12px}#reset{padding:9px}nav button{min-width:0}}</style></head>
 <body><header><b><i>S</i>SocietyOS</b><a href="/">Sign in ↗</a></header>
 <main>
-<section><div><b>Interactive demo · Sample data</b><br>Changes stay in this tab and clear on refresh.</div><button id="reset">Reset demo</button></section>
-<div class="eyebrow">Society administrator</div><h1>Greenview Heights</h1>
+<section><div><b>Interactive demo · Sample data</b><br>Switch roles to follow the same activity. Refresh to start over.</div><button id="reset">Reset demo</button></section>
+<div class="mast"><div><div class="eyebrow"></div><h1>Greenview Heights</h1></div><div><small>Explore as</small><div class="roles" role="group" aria-label="Demo role"><button>Admin</button><button>Resident</button><button>Security Guard</button></div></div></div>
 <nav aria-label="Dashboard sections"></nav>
-<article><h2></h2><p id="hint"></p><div id="list"></div><div role="status" id="notice"></div></article>
+<article><h2></h2><p id="hint"></p><div role="status" id="notice"></div><div id="list"></div></article>
 </main>
-<script src="./demo.js"></script></body></html>
+<script src="./demo.js?v=roles1"></script></body></html>
