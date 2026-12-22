@@ -1,18 +1,20 @@
 # SocietyOS
 
-### Residential community operations, in one place.
+**[Explore the role demo](https://societyos-blond.vercel.app/demo.html) · [Open the app](https://societyos-blond.vercel.app/) · [API documentation](docs/api-specification.md)**
 
-SocietyOS brings resident services, society administration, maintenance billing and gate operations into one web application. It is built with JavaScript, React, Express and PostgreSQL.
+SocietyOS connects the front gate, residents and society administrators. A guard can register a visitor, a resident can authorize entry and an administrator can review activity alongside maintenance bills and service requests.
 
-![JavaScript](https://img.shields.io/badge/JavaScript-ESM-f7df1e?logo=javascript&logoColor=111111)
-![React](https://img.shields.io/badge/React-19-149eca?logo=react&logoColor=white)
-![API](https://img.shields.io/badge/API-Express-222222?logo=express&logoColor=white)
-![Database](https://img.shields.io/badge/Database-PostgreSQL-4169e1?logo=postgresql&logoColor=white)
-![Status](https://img.shields.io/badge/Status-Active%20development-d97706)
+![SocietyOS web application](docs/images/preview.jpg)
 
-> **Current release:** the source is available on [GitHub](https://github.com/shivamvanjara/SocietyOS), on the `main` branch. Hosting has not been provisioned yet; this repository does not represent a live production deployment.
+## Try three roles without signing in
 
----
+| Role           | What to explore                                          |
+| -------------- | -------------------------------------------------------- |
+| Security guard | Follow a visitor from arrival to entry and exit.         |
+| Resident       | Review guest requests, maintenance bills and complaints. |
+| Admin          | Inspect society records, payments and facilities.        |
+
+The [interactive demo](apps/web/public/demo.html) uses browser-side sample data. It works independently of the Express API and never changes live resident records.
 
 ## Contents
 
@@ -45,7 +47,8 @@ Resident, society staff and security-guard access is enforced by the API. Gate r
 ```mermaid
 flowchart LR
     Browser[React web app<br/>Vercel] -->|/api requests| API[Express API<br/>Render]
-    API --> DB[(PostgreSQL<br/>Neon)]
+    Browser -->|Demo mode| Demo[Local sample data]
+    API -->|Prisma| DB[(PostgreSQL<br/>Neon)]
     API --> Mail[Resend email]
     API --> Pay[Razorpay]
 ```
@@ -213,7 +216,11 @@ SocietyOS uses Argon2id password hashing, server-managed sessions, CSRF protecti
 
 ## Current limitations
 
-- Hosting is configured in the repository but has not been provisioned; there is no live production URL yet.
+- The hosted demo illustrates workflows with sample records. Use a separate test database to verify API permissions.
 - Payment providers, production email, domain, backups and monitoring require account setup and secret configuration.
 - The security-guard workflow continues to evolve. See the [visitor API notes](docs/api-specification.md) and current application for supported operations; recurring domestic-worker authorization is not yet implemented.
 - Run the full test and security-review suite against the deployment candidate before using real resident or financial data.
+
+## Next improvement
+
+Add recurring visitor permissions with expiry dates and tests for revoked approvals while the gate device is offline.
